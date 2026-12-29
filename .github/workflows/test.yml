@@ -1,0 +1,42 @@
+name: Test
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+      - run: mvn -B verify
+
+  container:
+    # The image with a real PostgreSQL: starts, migrates, stores and finds a contact.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: docker compose up --build --detach
+      - name: Smoke test
+        run: |
+          api=http://localhost:8080
+          curl --fail --silent --retry 40 --retry-delay 3 --retry-all-errors "$api/actuator/health/readiness"
+          curl --fail --silent -H 'Content-Type: application/json' \
+            -d '{"firstName":"Ada","lastName":"Lovelace","phoneNumbers":["+31 6 0000 0003"]}' "$api/api/v1/contacts"
+          curl --fail --silent "$api/api/v1/contacts?q=ada" | grep -q '"totalItems":1'
+      - if: failure()
+        run: docker compose logs

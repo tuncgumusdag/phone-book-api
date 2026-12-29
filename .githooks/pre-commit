@@ -1,0 +1,19 @@
+#!/bin/sh
+# Raises the last digit of the version with every commit. Skip it once with SKIP_BUMP=1.
+# For a bigger step, run `node scripts/bump-version.mjs minor` and stage pom.xml first.
+set -e
+
+git_dir=$(git rev-parse --git-dir)
+
+[ -n "$SKIP_BUMP" ] && exit 0
+git rev-parse --verify --quiet HEAD >/dev/null || exit 0
+for state in MERGE_HEAD CHERRY_PICK_HEAD REVERT_HEAD rebase-merge rebase-apply; do
+  [ -e "$git_dir/$state" ] && exit 0
+done
+if ! git diff --cached --unified=0 -- pom.xml | grep -q '^+    <version>'; then
+  node scripts/bump-version.mjs
+  git add pom.xml
+fi
+
+node scripts/badges.mjs
+git add docs/badges

@@ -1,0 +1,8 @@
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/phonebook}
+    username: ${DB_USERNAME:phonebook}
+    password: ${DB_PASSWORD}
+
+phonebook:
+  demo-data: false

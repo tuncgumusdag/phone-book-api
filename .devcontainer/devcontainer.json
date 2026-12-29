@@ -1,0 +1,13 @@
+{
+  "name": "Phone Book API",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+  "features": {
+    "ghcr.io/devcontainers/features/java:1": { "version": "21", "installMaven": true }
+  },
+  "forwardPorts": [8080],
+  "portsAttributes": {
+    "8080": { "label": "Phone Book API", "onAutoForward": "openBrowser" }
+  },
+  "updateContentCommand": "mvn -B -q package -DskipTests",
+  "postAttachCommand": "mvn -B -q spring-boot:run"
+}
